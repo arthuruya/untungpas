@@ -1,0 +1,925 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "558c221b34bd1a2b66b24420a49ac949",
+    "entities": [
+      {
+        "tableName": "pengguna",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nama` TEXT NOT NULL, `username` TEXT NOT NULL, `password_hash` TEXT NOT NULL, `peran` TEXT NOT NULL, `aktif` INTEGER NOT NULL, `kode_pemulihan_hash` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nama",
+            "columnName": "nama",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "username",
+            "columnName": "username",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "passwordHash",
+            "columnName": "password_hash",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "peran",
+            "columnName": "peran",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aktif",
+            "columnName": "aktif",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kodePemulihanHash",
+            "columnName": "kode_pemulihan_hash",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_pengguna_username",
+            "unique": true,
+            "columnNames": [
+              "username"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_pengguna_username` ON `${TABLE_NAME}` (`username`)"
+          }
+        ]
+      },
+      {
+        "tableName": "produk",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nama` TEXT NOT NULL, `satuan` TEXT NOT NULL, `markup_default` INTEGER NOT NULL, `kelipatan_pembulatan` INTEGER NOT NULL, `aktif` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nama",
+            "columnName": "nama",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "satuan",
+            "columnName": "satuan",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "markupDefault",
+            "columnName": "markup_default",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kelipatanPembulatan",
+            "columnName": "kelipatan_pembulatan",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aktif",
+            "columnName": "aktif",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "bahan_baku",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nama` TEXT NOT NULL, `satuan` TEXT NOT NULL, `harga_satuan` INTEGER NOT NULL, `stok` INTEGER NOT NULL, `stok_minimum` INTEGER NOT NULL, `aktif` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nama",
+            "columnName": "nama",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "satuan",
+            "columnName": "satuan",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hargaSatuan",
+            "columnName": "harga_satuan",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stok",
+            "columnName": "stok",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stokMinimum",
+            "columnName": "stok_minimum",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aktif",
+            "columnName": "aktif",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "resep",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `produk_id` INTEGER NOT NULL, `nama` TEXT NOT NULL, `hasil_standar` INTEGER NOT NULL, `mode_bop` TEXT, `bop_persentase` INTEGER, FOREIGN KEY(`produk_id`) REFERENCES `produk`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "produkId",
+            "columnName": "produk_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nama",
+            "columnName": "nama",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hasilStandar",
+            "columnName": "hasil_standar",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modeBop",
+            "columnName": "mode_bop",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "bopPersentase",
+            "columnName": "bop_persentase",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_resep_produk_id",
+            "unique": false,
+            "columnNames": [
+              "produk_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_resep_produk_id` ON `${TABLE_NAME}` (`produk_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "produk",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "produk_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "resep_bahan",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `resep_id` INTEGER NOT NULL, `bahan_baku_id` INTEGER NOT NULL, `qty` INTEGER NOT NULL, FOREIGN KEY(`resep_id`) REFERENCES `resep`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`bahan_baku_id`) REFERENCES `bahan_baku`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resepId",
+            "columnName": "resep_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bahanBakuId",
+            "columnName": "bahan_baku_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "qty",
+            "columnName": "qty",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_resep_bahan_resep_id",
+            "unique": false,
+            "columnNames": [
+              "resep_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_resep_bahan_resep_id` ON `${TABLE_NAME}` (`resep_id`)"
+          },
+          {
+            "name": "index_resep_bahan_bahan_baku_id",
+            "unique": false,
+            "columnNames": [
+              "bahan_baku_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_resep_bahan_bahan_baku_id` ON `${TABLE_NAME}` (`bahan_baku_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "resep",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "resep_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "bahan_baku",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "bahan_baku_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "resep_tenaga_kerja",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `resep_id` INTEGER NOT NULL, `keterangan` TEXT NOT NULL, `jam` INTEGER NOT NULL, `tarif_per_jam` INTEGER NOT NULL, FOREIGN KEY(`resep_id`) REFERENCES `resep`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resepId",
+            "columnName": "resep_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "keterangan",
+            "columnName": "keterangan",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jam",
+            "columnName": "jam",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarifPerJam",
+            "columnName": "tarif_per_jam",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_resep_tenaga_kerja_resep_id",
+            "unique": false,
+            "columnNames": [
+              "resep_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_resep_tenaga_kerja_resep_id` ON `${TABLE_NAME}` (`resep_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "resep",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "resep_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "resep_bop_item",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `resep_id` INTEGER NOT NULL, `keterangan` TEXT NOT NULL, `nominal` INTEGER NOT NULL, FOREIGN KEY(`resep_id`) REFERENCES `resep`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resepId",
+            "columnName": "resep_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "keterangan",
+            "columnName": "keterangan",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nominal",
+            "columnName": "nominal",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_resep_bop_item_resep_id",
+            "unique": false,
+            "columnNames": [
+              "resep_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_resep_bop_item_resep_id` ON `${TABLE_NAME}` (`resep_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "resep",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "resep_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "batch_produksi",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `produk_id` INTEGER NOT NULL, `resep_id` INTEGER, `tanggal` TEXT NOT NULL, `jumlah_diproduksi` INTEGER NOT NULL, `jumlah_reject` INTEGER NOT NULL, `status` TEXT NOT NULL, `mode_bop` TEXT, `bop_persentase` INTEGER, `markup_persen` INTEGER, `dibuat_oleh` INTEGER NOT NULL, `dibuat_pada` TEXT NOT NULL, `diubah_oleh` INTEGER, `diubah_pada` TEXT, FOREIGN KEY(`produk_id`) REFERENCES `produk`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`resep_id`) REFERENCES `resep`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`dibuat_oleh`) REFERENCES `pengguna`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`diubah_oleh`) REFERENCES `pengguna`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "produkId",
+            "columnName": "produk_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resepId",
+            "columnName": "resep_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "tanggal",
+            "columnName": "tanggal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jumlahDiproduksi",
+            "columnName": "jumlah_diproduksi",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jumlahReject",
+            "columnName": "jumlah_reject",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modeBop",
+            "columnName": "mode_bop",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "bopPersentase",
+            "columnName": "bop_persentase",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "markupPersen",
+            "columnName": "markup_persen",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "dibuatOleh",
+            "columnName": "dibuat_oleh",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dibuatPada",
+            "columnName": "dibuat_pada",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "diubahOleh",
+            "columnName": "diubah_oleh",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "diubahPada",
+            "columnName": "diubah_pada",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_batch_produksi_tanggal_produk_id",
+            "unique": false,
+            "columnNames": [
+              "tanggal",
+              "produk_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_batch_produksi_tanggal_produk_id` ON `${TABLE_NAME}` (`tanggal`, `produk_id`)"
+          },
+          {
+            "name": "index_batch_produksi_produk_id",
+            "unique": false,
+            "columnNames": [
+              "produk_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_batch_produksi_produk_id` ON `${TABLE_NAME}` (`produk_id`)"
+          },
+          {
+            "name": "index_batch_produksi_resep_id",
+            "unique": false,
+            "columnNames": [
+              "resep_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_batch_produksi_resep_id` ON `${TABLE_NAME}` (`resep_id`)"
+          },
+          {
+            "name": "index_batch_produksi_dibuat_oleh",
+            "unique": false,
+            "columnNames": [
+              "dibuat_oleh"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_batch_produksi_dibuat_oleh` ON `${TABLE_NAME}` (`dibuat_oleh`)"
+          },
+          {
+            "name": "index_batch_produksi_diubah_oleh",
+            "unique": false,
+            "columnNames": [
+              "diubah_oleh"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_batch_produksi_diubah_oleh` ON `${TABLE_NAME}` (`diubah_oleh`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "produk",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "produk_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "resep",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "resep_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "pengguna",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "dibuat_oleh"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "pengguna",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "diubah_oleh"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "pemakaian_bahan",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `batch_produksi_id` INTEGER NOT NULL, `bahan_baku_id` INTEGER NOT NULL, `qty` INTEGER NOT NULL, `harga_satuan` INTEGER NOT NULL, FOREIGN KEY(`batch_produksi_id`) REFERENCES `batch_produksi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`bahan_baku_id`) REFERENCES `bahan_baku`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "batchProduksiId",
+            "columnName": "batch_produksi_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bahanBakuId",
+            "columnName": "bahan_baku_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "qty",
+            "columnName": "qty",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hargaSatuan",
+            "columnName": "harga_satuan",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_pemakaian_bahan_batch_produksi_id",
+            "unique": false,
+            "columnNames": [
+              "batch_produksi_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_pemakaian_bahan_batch_produksi_id` ON `${TABLE_NAME}` (`batch_produksi_id`)"
+          },
+          {
+            "name": "index_pemakaian_bahan_bahan_baku_id",
+            "unique": false,
+            "columnNames": [
+              "bahan_baku_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_pemakaian_bahan_bahan_baku_id` ON `${TABLE_NAME}` (`bahan_baku_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "batch_produksi",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "batch_produksi_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "bahan_baku",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "bahan_baku_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "baris_tenaga_kerja",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `batch_produksi_id` INTEGER NOT NULL, `keterangan` TEXT NOT NULL, `jam` INTEGER NOT NULL, `tarif_per_jam` INTEGER NOT NULL, FOREIGN KEY(`batch_produksi_id`) REFERENCES `batch_produksi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "batchProduksiId",
+            "columnName": "batch_produksi_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "keterangan",
+            "columnName": "keterangan",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jam",
+            "columnName": "jam",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarifPerJam",
+            "columnName": "tarif_per_jam",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_baris_tenaga_kerja_batch_produksi_id",
+            "unique": false,
+            "columnNames": [
+              "batch_produksi_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_baris_tenaga_kerja_batch_produksi_id` ON `${TABLE_NAME}` (`batch_produksi_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "batch_produksi",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "batch_produksi_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "bop_item",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `batch_produksi_id` INTEGER NOT NULL, `keterangan` TEXT NOT NULL, `nominal` INTEGER NOT NULL, FOREIGN KEY(`batch_produksi_id`) REFERENCES `batch_produksi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "batchProduksiId",
+            "columnName": "batch_produksi_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "keterangan",
+            "columnName": "keterangan",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nominal",
+            "columnName": "nominal",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_bop_item_batch_produksi_id",
+            "unique": false,
+            "columnNames": [
+              "batch_produksi_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_bop_item_batch_produksi_id` ON `${TABLE_NAME}` (`batch_produksi_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "batch_produksi",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "batch_produksi_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "log_aktivitas",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `pengguna_id` INTEGER, `aksi` TEXT NOT NULL, `subjek_jenis` TEXT, `subjek_id` INTEGER, `keterangan` TEXT, `dibuat_pada` TEXT NOT NULL, FOREIGN KEY(`pengguna_id`) REFERENCES `pengguna`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "penggunaId",
+            "columnName": "pengguna_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "aksi",
+            "columnName": "aksi",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "subjekJenis",
+            "columnName": "subjek_jenis",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "subjekId",
+            "columnName": "subjek_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "keterangan",
+            "columnName": "keterangan",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "dibuatPada",
+            "columnName": "dibuat_pada",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_log_aktivitas_pengguna_id",
+            "unique": false,
+            "columnNames": [
+              "pengguna_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_log_aktivitas_pengguna_id` ON `${TABLE_NAME}` (`pengguna_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "pengguna",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "pengguna_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '558c221b34bd1a2b66b24420a49ac949')"
+    ]
+  }
+}
