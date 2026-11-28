@@ -1,6 +1,7 @@
 package com.example.hpp.data
 
 import androidx.room.withTransaction
+import com.example.hpp.domain.AksesDitolak
 import com.example.hpp.domain.Aksi
 import com.example.hpp.domain.AturanDilanggar
 import com.example.hpp.domain.AturanPengguna
@@ -10,6 +11,8 @@ import com.example.hpp.domain.KodePemulihan
 import com.example.hpp.domain.Peran
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 
 class RepoAkun(private val db: BasisData, private val sesi: Sesi) {
@@ -33,13 +36,14 @@ class RepoAkun(private val db: BasisData, private val sesi: Sesi) {
      * Free on first launch; afterwards only a signed-in Pemilik may do it.
      */
     suspend fun mulaiUsahaSaya(nama: String, username: String, password: String): String {
-        if (sesi.sudahPilihAwal.value) Izin.wajib(sesi.pelaku(), Aksi.HAPUS_DATA_CONTOH)
+        if (sesi.sudahPilihAwal.value) {
+            Izin.wajib(sesi.pelaku(), Aksi.HAPUS_DATA_CONTOH)
+            // Never wipe a real business.
+            if (!sesi.dataContoh.value) throw AksesDitolak("Data contoh sudah dihapus.")
+        }
         val namaBersih = nama.trim()
         val usernameBersih = username.trim().lowercase()
-        if (namaBersih.isEmpty()) throw AturanDilanggar("nama", "Isi nama Anda.")
-        if (!usernameBersih.matches(POLA_USERNAME)) {
-            throw AturanDilanggar("username", "3 sampai 30 huruf kecil, angka, titik, atau garis bawah.")
-        }
+        AturanPengguna.periksaIdentitas(namaBersih, usernameBersih)
         AturanPengguna.periksaPassword(password)
 
         val kode = KodePemulihan.buat()
@@ -64,6 +68,64 @@ class RepoAkun(private val db: BasisData, private val sesi: Sesi) {
         return kode
     }
 
+    // --- Kelola pengguna ---
+
+    fun daftar(): Flow<List<Pengguna>> = flow {
+        Izin.wajib(sesi.pelaku(), Aksi.KELOLA_PENGGUNA)
+        emitAll(db.pengguna().semua())
+    }
+
+    /** Create ([id] 0) or edit an account. A blank [password] keeps the old one. */
+    suspend fun simpanPengguna(
+        id: Long,
+        nama: String,
+        username: String,
+        peran: Peran,
+        aktif: Boolean,
+        password: String,
+    ) {
+        val pelaku = sesi.pelaku()
+        AturanPengguna.periksaUbah(pelaku, id, peran, aktif)
+        val namaBersih = nama.trim()
+        val usernameBersih = username.trim().lowercase()
+        AturanPengguna.periksaIdentitas(namaBersih, usernameBersih)
+        if (id == 0L || password.isNotEmpty()) AturanPengguna.periksaPassword(password)
+        val hash = if (password.isEmpty()) null else withContext(Dispatchers.Default) { KataSandi.buatHash(password) }
+
+        db.withTransaction {
+            val lain = db.pengguna().denganUsername(usernameBersih)
+            if (lain != null && lain.id != id) throw AturanDilanggar("username", "Nama pengguna sudah dipakai.")
+            val lama = if (id == 0L) null else wajibPengguna(id)
+            val baru = Pengguna(
+                id = id,
+                nama = namaBersih,
+                username = usernameBersih,
+                passwordHash = hash ?: lama!!.passwordHash,
+                peran = peran,
+                aktif = aktif,
+                kodePemulihanHash = lama?.kodePemulihanHash,
+            )
+            val idBaru = if (lama == null) db.pengguna().tambah(baru) else id.also { db.pengguna().ubah(baru) }
+            val status = if (aktif) "aktif" else "nonaktif"
+            db.catat(
+                pelaku.id, if (lama == null) "buat_user" else "ubah_user", "pengguna", idBaru,
+                "$namaBersih (${peran.label}, $status)",
+            )
+        }
+    }
+
+    /** Only a never-used account is deleted; a used one is made Nonaktif. */
+    suspend fun hapusPengguna(id: Long) = db.withTransaction {
+        val pelaku = sesi.pelaku()
+        val akun = wajibPengguna(id)
+        AturanPengguna.periksaHapus(pelaku, id, db.pengguna().pernahDipakai(id))
+        db.pengguna().hapus(id)
+        db.catat(pelaku.id, "hapus_user", "pengguna", id, akun.nama)
+    }
+
+    private suspend fun wajibPengguna(id: Long) =
+        db.pengguna().ambil(id) ?: throw AturanDilanggar("pengguna", "Akun tidak ditemukan.")
+
     /** Lupa password: only the Pemilik has a Kode pemulihan. */
     suspend fun pulihkanPassword(username: String, kode: String, passwordBaru: String) {
         AturanPengguna.periksaPassword(passwordBaru)
@@ -81,7 +143,6 @@ class RepoAkun(private val db: BasisData, private val sesi: Sesi) {
     }
 
     private companion object {
-        val POLA_USERNAME = Regex("[a-z0-9._]{3,30}")
         val URUTAN_HAPUS = listOf(
             "log_aktivitas", "pemakaian_bahan", "baris_tenaga_kerja", "bop_item", "batch_produksi",
             "resep_bahan", "resep_tenaga_kerja", "resep_bop_item", "resep",

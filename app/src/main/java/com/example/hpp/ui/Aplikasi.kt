@@ -27,7 +27,7 @@ fun UntungPas(w: Wadah) {
         val kode = kodeBaru
         when {
             kode != null -> TampilKode(kode) { kodeBaru = null }
-            !sudahPilih && buatUsaha -> UsahaBaru({ buatUsaha = false }, pelaksana) { nama, username, password ->
+            buatUsaha -> UsahaBaru({ buatUsaha = false }, pelaksana) { nama, username, password ->
                 pelaksana.jalankan {
                     kodeBaru = w.akun.mulaiUsahaSaya(nama, username, password)
                     buatUsaha = false
@@ -41,7 +41,7 @@ fun UntungPas(w: Wadah) {
                     akun == null -> Unit // loading
                     !akun.aktif -> Masuk(w, dataContoh)
                     // A change of account or role starts the navigation afresh.
-                    else -> key(akun.id, akun.peran) { Kerangka(w, akun) }
+                    else -> key(akun.id, akun.peran) { Kerangka(w, akun) { buatUsaha = true } }
                 }
             }
         }

@@ -21,6 +21,10 @@ fun Lainnya(k: Konteks) {
             Kartu(klik = { k.buka("produk") }) { Text("Produk") }
             Kartu(klik = { k.buka("resep") }) { Text("Resep") }
         }
+        if (k.boleh(Aksi.KELOLA_PENGGUNA)) {
+            Kartu(klik = { k.buka("pengguna") }) { Text("Pengguna") }
+        }
+        Kartu(klik = { k.buka("pengaturan") }) { Text("Pengaturan") }
         TombolLain("Keluar") { keluar = true }
     }
     if (keluar) {

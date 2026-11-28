@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.hpp.data.keDomain
 import com.example.hpp.data.keMaster
@@ -17,7 +18,7 @@ import com.example.hpp.domain.Aksi
 import com.example.hpp.domain.AturanDilanggar
 import com.example.hpp.domain.Format
 import com.example.hpp.domain.Izin
-import com.example.hpp.domain.ModeBop
+import com.example.hpp.domain.LaporanBatch
 import com.example.hpp.domain.Peran
 import com.example.hpp.domain.StatusBatch
 
@@ -27,6 +28,12 @@ const val PENJELASAN_BTKL =
         "Upah harian atau borongan: isi 1 jam dengan tarif sebesar upahnya."
 const val PENJELASAN_BOP =
     "BOP (Biaya Overhead Pabrik): biaya produksi lain, misalnya gas, listrik, kemasan, penyusutan alat."
+
+private val PENJELASAN_LAPORAN = mapOf(
+    "Laporan Rincian Biaya" to "$PENJELASAN_BBB\n$PENJELASAN_BTKL\n$PENJELASAN_BOP",
+    "Laporan HPP" to "HPP per unit: biaya membuat satu produk yang layak jual.",
+    "Laporan Harga Jual" to PENJELASAN_MARKUP,
+)
 
 @Composable
 fun DaftarBatch(k: Konteks) {
@@ -92,7 +99,11 @@ fun DetailBatch(k: Konteks, id: Long) {
         bolehMarkup -> "Ubah markup batch ini"
         else -> null
     }
-    val hasil = if (lengkap) batch.hitung(induk.keMaster()) else null
+    val dokumen = LaporanBatch.susun(
+        batch, induk.keMaster(), induk.nama, induk.satuan,
+        bahan.associate { it.id to (it.nama to it.satuan) },
+    )
+    val context = LocalContext.current
     fun nama(bahanId: Long) = bahan.firstOrNull { it.id == bahanId }
 
     Layar(
@@ -108,56 +119,23 @@ fun DetailBatch(k: Konteks, id: Long) {
                 "${batch.jumlahDiproduksi} ${induk.satuan}, reject ${batch.jumlahReject}",
         )
 
-        if (hasil != null) {
+        if (!lengkap) Penjelasan("Masih Draft: HPP dihitung setelah Bagian keuangan mengisi BTKL dan BOP.")
+        if (lengkap) {
+            val hasil = batch.hitung(induk.keMaster())
             Kartu {
                 Angkanya("HPP per ${induk.satuan}", Format.rupiah(hasil.hppPerUnit))
-                Angkanya("Harga jual (markup ${Format.angka(hasil.markupPersen)}%)", Format.rupiah(hasil.hargaJual), tebal = true)
-                Angkanya("Laba per ${induk.satuan}", Format.rupiah(hasil.labaPerUnit))
-                Angkanya("Total HPP", Format.rupiah(hasil.totalHpp))
-                Angkanya("Unit layak jual", Format.angka(hasil.unitLayakJual.toBigDecimal()))
+                Angkanya("Harga jual", Format.rupiah(hasil.hargaJual), tebal = true)
             }
-            Penjelasan(PENJELASAN_MARKUP)
-        } else {
-            Penjelasan("Masih Draft: HPP dihitung setelah Bagian keuangan mengisi BTKL dan BOP.")
         }
-
-        Judul("Bahan baku dipakai", PENJELASAN_BBB)
-        Kartu {
-            batch.bahan.forEach {
-                val master = nama(it.bahanBakuId)
-                Angkanya(
-                    "${master?.nama.orEmpty()}\n${Format.angka(it.qty)} ${master?.satuan.orEmpty()} × ${Format.rupiah(it.hargaSatuan)}",
-                    Format.rupiah(it.qty * it.hargaSatuan),
-                )
-            }
-            hasil?.let { Angkanya("Total BBB", Format.rupiah(it.bbb), tebal = true) }
+        dokumen.bagian.forEach { bagian ->
+            Judul(bagian.judul, PENJELASAN_LAPORAN[bagian.judul])
+            Kartu { bagian.baris.forEach { Angkanya(it.label, it.nilai, it.tebal) } }
         }
         batch.bahan.mapNotNull { nama(it.bahanBakuId) }.distinct().filter { it.stok < 0 }.forEach {
             Peringatan("stok ${it.nama} minus (${Format.angka(it.stok.qty())} ${it.satuan}). Catat lewat Tambah stok.")
         }
-
-        if (batch.tenagaKerja.isNotEmpty()) {
-            Judul("Tenaga kerja", PENJELASAN_BTKL)
-            Kartu {
-                batch.tenagaKerja.forEach {
-                    Angkanya(
-                        "${it.keterangan}\n${Format.angka(it.jam)} jam × ${Format.rupiah(it.tarifPerJam)}",
-                        Format.rupiah(it.jam * it.tarifPerJam),
-                    )
-                }
-                hasil?.let { Angkanya("Total BTKL", Format.rupiah(it.btkl), tebal = true) }
-            }
-        }
-
-        if (batch.modeBop != null) {
-            Judul("Overhead", PENJELASAN_BOP)
-            Kartu {
-                if (batch.modeBop == ModeBop.PERSENTASE_BTKL) {
-                    Text("${Format.angka(batch.bopPersentase!!)}% dari BTKL")
-                }
-                batch.bopItem.forEach { Angkanya(it.keterangan, Format.rupiah(it.nominal)) }
-                hasil?.let { Angkanya("Total BOP", Format.rupiah(it.bop), tebal = true) }
-            }
+        TombolLain("Bagikan PDF") {
+            pelaksana.jalankan { bagikanPdf(context, "laporan-batch-$id.pdf", dokumen) }
         }
 
         if (bolehMarkup && bolehUbah) TombolLain("Ubah markup batch ini") { aturMarkup = true }

@@ -1,5 +1,6 @@
 package com.example.hpp.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Insert
@@ -24,6 +25,11 @@ data class ResepDenganBaris(
     @Relation(parentColumn = "id", entityColumn = "resep_id") val bopItem: List<ResepBopItem>,
 )
 
+data class LogDenganNama(
+    @Embedded val log: LogAktivitas,
+    @ColumnInfo(name = "nama_pengguna") val namaPengguna: String?,
+)
+
 @Dao
 interface PenggunaDao {
     @Query("SELECT * FROM pengguna WHERE id = :id")
@@ -43,6 +49,15 @@ interface PenggunaDao {
 
     @Update
     suspend fun ubah(pengguna: Pengguna)
+
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM batch_produksi WHERE dibuat_oleh = :id OR diubah_oleh = :id) " +
+            "OR EXISTS(SELECT 1 FROM log_aktivitas WHERE pengguna_id = :id)",
+    )
+    suspend fun pernahDipakai(id: Long): Boolean
+
+    @Query("DELETE FROM pengguna WHERE id = :id")
+    suspend fun hapus(id: Long)
 }
 
 @Dao
@@ -171,4 +186,10 @@ interface LogDao {
 
     @Query("SELECT * FROM log_aktivitas ORDER BY id DESC")
     suspend fun semua(): List<LogAktivitas>
+
+    @Query(
+        "SELECT l.*, p.nama AS nama_pengguna FROM log_aktivitas l " +
+            "LEFT JOIN pengguna p ON p.id = l.pengguna_id ORDER BY l.id DESC LIMIT :batas",
+    )
+    fun terbaru(batas: Int): Flow<List<LogDenganNama>>
 }

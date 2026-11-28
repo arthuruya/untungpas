@@ -52,6 +52,9 @@ Pemilik tidak dapat menonaktifkan, menghapus, atau mengganti peran akunnya sendi
 
 - Uang disimpan sebagai INTEGER sen, jumlah sebagai seperseribu. Lihat [ADR 0001](adr/0001-angka-sebagai-integer.md).
 - File backup tidak dienkripsi; berisi data usaha dan hash password.
+- Pemilik hanya satu akun: akun baru hanya bisa Operator, Keuangan, atau Manajer.
+- Akun yang sudah tercatat di batch atau log tidak bisa dihapus, hanya Nonaktif (perilaku web).
+- Setelah pulihkan backup, tombol "Mulai usaha saya" tidak ditampilkan lagi, juga jika backup berisi data contoh (agar data asli tidak pernah terhapus).
 
 ## Belum diputuskan
 

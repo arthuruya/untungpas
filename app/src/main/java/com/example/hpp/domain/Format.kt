@@ -5,6 +5,7 @@ import java.security.SecureRandom
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -36,6 +37,11 @@ object Format {
     fun isian(nilai: BigDecimal): String = nilai.stripTrailingZeros().toPlainString().replace('.', ',')
 
     fun tanggal(iso: String): String = LocalDate.parse(iso).format(tanggalPendek)
+
+    private val simpananWaktu = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    private val tampilanWaktu = DateTimeFormatter.ofPattern("d MMM yyyy, HH.mm", lokal)
+
+    fun waktu(iso: String): String = LocalDateTime.parse(iso, simpananWaktu).format(tampilanWaktu)
 
     /** Reads what a user typed; null when it is not a number. */
     fun baca(teks: String): BigDecimal? {

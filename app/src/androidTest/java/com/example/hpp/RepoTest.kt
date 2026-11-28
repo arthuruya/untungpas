@@ -41,7 +41,7 @@ class RepoTest {
         context.deleteDatabase(namaDb)
         context.deleteSharedPreferences(namaSesi)
         val db = BasisData.buka(context, namaDb)
-        w = Wadah(db, Sesi(context, db, namaSesi))
+        w = Wadah(context, db, Sesi(context, db, namaSesi))
     }
 
     @After

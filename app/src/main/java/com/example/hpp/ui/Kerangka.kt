@@ -43,6 +43,7 @@ class Konteks(
     val akun: Pengguna,
     val buka: (String) -> Unit,
     val kembali: () -> Unit,
+    val mulaiUsahaSaya: () -> Unit,
 ) {
     val pelaku = Pelaku(akun.id, akun.peran)
 
@@ -52,12 +53,12 @@ class Konteks(
 private fun NavBackStackEntry.angka(nama: String) = arguments?.getLong(nama) ?: 0L
 
 @Composable
-fun Kerangka(w: Wadah, akun: Pengguna) {
+fun Kerangka(w: Wadah, akun: Pengguna, mulaiUsahaSaya: () -> Unit) {
     val nav = rememberNavController()
     val entri by nav.currentBackStackEntryAsState()
     val rute = entri?.destination?.route ?: Tujuan.BERANDA.rute
     val tab = Tujuan.entries.filter { it.perlu == null || Izin.boleh(akun.peran, it.perlu) }
-    val k = Konteks(w, akun, { nav.navigate(it) }, { nav.popBackStack() })
+    val k = Konteks(w, akun, { nav.navigate(it) }, { nav.popBackStack() }, mulaiUsahaSaya)
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -92,7 +93,11 @@ fun Kerangka(w: Wadah, akun: Pengguna) {
             composable("beranda") { Beranda(k) }
             composable("produksi") { DaftarBatch(k) }
             composable("bahan") { DaftarBahan(k) }
-            composable("laporan") { Layar("Laporan") { Kosong("Rekapitulasi dan Log aktivitas belum tersedia.") } }
+            composable("laporan") { Laporan(k) }
+            composable("log") { LogAktivitasLayar(k) }
+            composable("pengguna") { DaftarPengguna(k) }
+            composable("pengguna-form/{id}", angka("id")) { IsiPengguna(k, it.angka("id")) }
+            composable("pengaturan") { Pengaturan(k) }
             composable("lainnya") { Lainnya(k) }
             composable("batch/{id}", angka("id")) { DetailBatch(k, it.angka("id")) }
             composable("batch-form/{id}/{resep}", angka("id", "resep")) {

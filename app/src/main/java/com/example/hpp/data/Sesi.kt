@@ -24,6 +24,30 @@ class Sesi(context: Context, private val db: BasisData, nama: String = "sesi") {
     /** True while the database still holds the Data contoh. */
     val dataContoh: StateFlow<Boolean> = contoh.asStateFlow()
 
+    private val warnaTema = MutableStateFlow(simpanan.getString(WARNA, null).orEmpty())
+    private val modeTema = MutableStateFlow(simpanan.getString(MODE, null).orEmpty())
+
+    /** Theme choices of this device, as enum names; empty means the default. */
+    val warna: StateFlow<String> = warnaTema.asStateFlow()
+    val mode: StateFlow<String> = modeTema.asStateFlow()
+
+    fun pilihWarna(nama: String) {
+        simpanan.edit { putString(WARNA, nama) }
+        warnaTema.value = nama
+    }
+
+    fun pilihMode(nama: String) {
+        simpanan.edit { putString(MODE, nama) }
+        modeTema.value = nama
+    }
+
+    /** After a restore: the database is another one, so sign in again. Written before the restart. */
+    fun setelahPulihkan() = simpanan.edit(commit = true) {
+        putLong(ID, 0)
+        putBoolean(AWAL, true)
+        putBoolean(CONTOH, false)
+    }
+
     fun masuk(id: Long) {
         simpanan.edit { putLong(ID, id) }
         masukSebagai.value = id
@@ -54,6 +78,8 @@ class Sesi(context: Context, private val db: BasisData, nama: String = "sesi") {
         const val ID = "pengguna_id"
         const val AWAL = "pilihan_awal"
         const val CONTOH = "data_contoh"
+        const val WARNA = "warna_tema"
+        const val MODE = "mode_tema"
     }
 }
 

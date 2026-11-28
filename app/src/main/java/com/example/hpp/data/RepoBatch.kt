@@ -5,12 +5,15 @@ import com.example.hpp.domain.AksesDitolak
 import com.example.hpp.domain.Aksi
 import com.example.hpp.domain.AturanBatch
 import com.example.hpp.domain.AturanDilanggar
+import com.example.hpp.domain.BarisRekap
+import com.example.hpp.domain.FilterRekap
 import com.example.hpp.domain.IsianBatch
 import com.example.hpp.domain.Izin
 import com.example.hpp.domain.Peran
 import com.example.hpp.domain.Rencana
 import java.math.BigDecimal
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -159,6 +162,31 @@ class RepoBatch(private val db: BasisData, private val sesi: Sesi) {
 
     private suspend fun wajibBatch(id: Long) =
         db.batch().ambil(id) ?: throw AturanDilanggar("batch", "Batch tidak ditemukan.")
+
+    // --- Laporan ---
+
+    /** Lengkap batches matching [filter], oldest first. */
+    fun rekap(filter: FilterRekap): Flow<List<BarisRekap>> = flow {
+        Izin.wajib(sesi.pelaku(), Aksi.BACA_LAPORAN)
+        filter.periksa()
+        emitAll(
+            combine(db.batch().semua(), db.produk().semua()) { batch, produk ->
+                val induk = produk.associateBy { it.id }
+                batch.map { it.keDomain() }
+                    .filter(filter::cocok)
+                    .sortedWith(compareBy({ it.tanggal }, { it.id }))
+                    .mapNotNull { satu ->
+                        val p = induk[satu.produkId] ?: return@mapNotNull null
+                        BarisRekap(satu, p.nama, satu.hitung(p.keMaster()))
+                    }
+            },
+        )
+    }
+
+    fun log(batas: Int): Flow<List<LogDenganNama>> = flow {
+        Izin.wajib(sesi.pelaku(), Aksi.BACA_LAPORAN)
+        emitAll(db.log().terbaru(batas))
+    }
 
     // --- Resep ---
 

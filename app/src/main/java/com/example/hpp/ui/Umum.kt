@@ -258,18 +258,18 @@ fun <T> Pilihan(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PilihTanggal(label: String, iso: String, ubah: (String) -> Unit) {
+fun PilihTanggal(label: String, iso: String?, ubah: (String) -> Unit) {
     var buka by rememberSaveable { mutableStateOf(false) }
     Column {
         Text(label, style = MaterialTheme.typography.labelLarge)
         OutlinedButton(onClick = { buka = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text(Format.tanggal(iso))
+            Text(iso?.let(Format::tanggal) ?: "Semua")
         }
     }
     if (buka) {
         // The picker works in UTC milliseconds.
         val keadaan = rememberDatePickerState(
-            initialSelectedDateMillis = LocalDate.parse(iso).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            initialSelectedDateMillis = iso?.let { LocalDate.parse(it).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() },
         )
         DatePickerDialog(
             onDismissRequest = { buka = false },

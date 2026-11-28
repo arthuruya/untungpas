@@ -8,9 +8,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 /** Theme colour chosen in Pengaturan. Teal is the default. */
-enum class WarnaTema(val label: String) { TEAL("Teal"), ORANYE("Oranye"), NAVY("Navy") }
+enum class WarnaTema(val label: String) {
+    TEAL("Teal"), ORANYE("Oranye"), NAVY("Navy");
 
-enum class ModeTema(val label: String) { SISTEM("Ikut sistem"), TERANG("Terang"), GELAP("Gelap") }
+    companion object {
+        fun dari(nama: String) = entries.firstOrNull { it.name == nama } ?: TEAL
+    }
+}
+
+enum class ModeTema(val label: String) {
+    SISTEM("Ikut sistem"), TERANG("Terang"), GELAP("Gelap");
+
+    companion object {
+        fun dari(nama: String) = entries.firstOrNull { it.name == nama } ?: SISTEM
+    }
+}
 
 /** The tonal steps of one theme colour; every text pair below meets 4.5:1. */
 private class Palet(
@@ -91,16 +103,19 @@ private fun skemaGelap(p: Palet) = darkColorScheme(
 )
 
 @Composable
+fun ModeTema.gelap() = when (this) {
+    ModeTema.SISTEM -> isSystemInDarkTheme()
+    ModeTema.TERANG -> false
+    ModeTema.GELAP -> true
+}
+
+@Composable
 fun TemaUntungPas(
     warna: WarnaTema = WarnaTema.TEAL,
     mode: ModeTema = ModeTema.SISTEM,
     isi: @Composable () -> Unit,
 ) {
-    val gelap = when (mode) {
-        ModeTema.SISTEM -> isSystemInDarkTheme()
-        ModeTema.TERANG -> false
-        ModeTema.GELAP -> true
-    }
+    val gelap = mode.gelap()
     val p = palet(warna)
     MaterialTheme(
         colorScheme = if (gelap) skemaGelap(p) else skemaTerang(p),
